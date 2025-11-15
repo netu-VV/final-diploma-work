@@ -6,20 +6,13 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+
+	"github.com/netu-VV/final-diploma-work/pkg/api"
 )
 
 // Server представляет HTTP сервер
 type Server struct {
 	port int
-}
-
-// Task представляет задачу в базе данных
-type Task struct {
-	ID      int    `json:"id"`
-	Date    string `json:"date"` // формат YYYYMMDD
-	Title   string `json:"title"`
-	Comment string `json:"comment"`
-	Repeat  string `json:"repeat"` // правила повторений (макс 128 символов)
 }
 
 // New создает новый экземпляр сервера
@@ -31,6 +24,9 @@ func New() *Server {
 
 // Start запускает HTTP сервер
 func (s *Server) Start() error {
+	// Инициализируем API обработчики
+	api.Init()
+
 	// Настройка файлового сервера для обслуживания статических файлов из папки web
 	http.Handle("/", http.FileServer(http.Dir("./web")))
 
@@ -38,6 +34,7 @@ func (s *Server) Start() error {
 	log.Printf("Доступен по адресу: http://localhost:%d", s.port)
 	log.Printf("Обслуживает файлы из директории: ./web")
 	log.Printf("База данных: scheduler.db")
+	log.Printf("API доступно по адресу: http://localhost:%d/api/nextdate", s.port)
 
 	return http.ListenAndServe(fmt.Sprintf(":%d", s.port), nil)
 }
